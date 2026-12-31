@@ -54,8 +54,10 @@
     "[class*='loader' i]:visible"
   ],
 
+  "_note_export_menu": "Seen 2026-12-28: the download icon now opens a dropdown; its Excel entry is <a ng-click=\"entriesExport($event, 'xls')\">. The first export_trigger and export_format_option entries match this layout.",
   "_note_export": "Verified 2026-11-26: the Products table's download icon is <button ng-click=\"entriesExport($event, 'xls')\">. It builds the export server-side behind a progress popup, then downloads an Excel file. The other entries are fallbacks.",
   "export_trigger": [
+    ".dashboard-entries-export button[ng-show='isEntriesExportAvailable()']:visible",
     "button[ng-click*=\"entriesExport($event, 'xls')\"]:visible",
     "button[ng-click*='entriesExport']:visible",
     "button:has-text('Export')",
@@ -81,6 +83,7 @@
     "#exportFileWillBeSentModal.in"
   ],
   "export_format_option": [
+    "a[ng-click*=\"entriesExport($event, 'xls')\"]:visible",
     "role=menuitem[name=/excel|xlsx/i]",
     "a:text-matches('^\\s*(Excel|XLSX|\\.xlsx)\\s*$', 'i')",
     "li:text-matches('^\\s*(Excel|XLSX|\\.xlsx)\\s*$', 'i')",
