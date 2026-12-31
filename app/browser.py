@@ -12,11 +12,19 @@ from pathlib import Path
 from types import TracebackType
 from urllib.parse import urlsplit
 
-from playwright.sync_api import BrowserContext, Page, Playwright, sync_playwright
+from playwright.sync_api import (
+    BrowserContext,
+    Error as PlaywrightError,
+    Locator,
+    Page,
+    Playwright,
+    sync_playwright,
+)
 
 from .config import Settings
 from .exceptions import NavigationError
 from .logging_config import get_logger
+from .selectors import candidates
 from .timeutils import now_utc
 
 logger = get_logger("browser")
@@ -34,6 +42,26 @@ def safe_url(url: str) -> str:
         return url.split("?", 1)[0]
     trimmed = f"{parts.scheme}://{parts.netloc}{parts.path}"
     return f"{trimmed}?<query>" if parts.query else trimmed
+
+
+def dismiss_popups(page: Page) -> None:
+    """Close Sellerboard's announcement popups whenever they block an action.
+
+    They open on a delay, so checking once before a click would race with them;
+    Playwright runs a locator handler during the click itself.
+    """
+
+    def close_popup(button: Locator) -> None:
+        # Sent straight to the button: a mouse click would wait for the popup's
+        # animation, and could hang if the popup closes in the meantime.
+        try:
+            button.dispatch_event("click", timeout=2_000)
+            logger.debug("Closed an announcement popup that covered the page")
+        except PlaywrightError as exc:
+            logger.debug("Announcement popup was not closed: %s", str(exc).splitlines()[0])
+
+    for selector in candidates("popup_close"):
+        page.add_locator_handler(page.locator(selector).first, close_popup)
 
 
 class BrowserSession:
@@ -93,6 +121,7 @@ class BrowserSession:
         self._context.set_default_timeout(self.settings.browser_timeout_ms)
         self._context.set_default_navigation_timeout(self.settings.browser_timeout_ms)
         self._page = self._context.pages[0] if self._context.pages else self._context.new_page()
+        dismiss_popups(self._page)
 
     def close(self) -> None:
         """Close the context and stop the driver.  Never raises."""

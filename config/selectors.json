@@ -54,6 +54,11 @@
     "[class*='loader' i]:visible"
   ],
 
+  "_note_popup": "Seen 2026-12-31: a 'New feature' announcement opens about 10 s after the page loads, and its backdrop blocks every click. These are the announcement's own close buttons; the browser presses one whenever it is in the way.",
+  "popup_close": [
+    "#closeFeaturePopup:visible"
+  ],
+
   "_note_export_menu": "Seen 2026-12-28: the download icon now opens a dropdown; its Excel entry is <a ng-click=\"entriesExport($event, 'xls')\">. The first export_trigger and export_format_option entries match this layout.",
   "_note_export": "Verified 2026-11-26: the Products table's download icon is <button ng-click=\"entriesExport($event, 'xls')\">. It builds the export server-side behind a progress popup, then downloads an Excel file. The other entries are fallbacks.",
   "export_trigger": [
